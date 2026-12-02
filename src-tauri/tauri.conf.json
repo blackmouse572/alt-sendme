@@ -1,19 +1,21 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "AltSendme",
-	"version": "0.3.5",
-	"identifier": "com.altsendme.desktop",
+	"productName": "DashBeam",
+	"mainBinaryName": "DashBeam",
+	"version": "0.7.2",
+	"identifier": "com.dashbeam.desktop",
 	"build": {
-		"frontendDist": "../web-app/dist",
+		"frontendDist": "../frontend/dist",
 		"devUrl": "http://localhost:1420",
-		"beforeDevCommand": "npm run dev",
-		"beforeBuildCommand": "npm run build"
+		"beforeDevCommand": "pnpm run dev",
+		"beforeBuildCommand": "pnpm run build:wasm && pnpm run build"
 	},
 	"app": {
 		"windows": [
 			{
 				"label": "main",
-				"title": "AltSendme",
+				"visible": false,
+				"title": "DashBeam",
 				"width": 1024,
 				"height": 680,
 				"resizable": true,
@@ -32,28 +34,48 @@
 			}
 		],
 		"security": {
-			"capabilities": ["default", "sendme:default", "sendme:android"],
+			"capabilities": [
+				"default",
+				"sendme:default",
+				"sendme:android",
+				"sendme:ios"
+			],
 			"csp": {
-				"default-src": "'self' customprotocol: asset: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
-				"connect-src": "ipc: http://ipc.localhost http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:* https: http:",
-				"font-src": "'self' asset: http://asset.localhost blob: data: https:",
-				"img-src": "'self' asset: http://asset.localhost blob: data: https:",
+				"default-src": "'self' customprotocol:",
+				"connect-src": "ipc: http://ipc.localhost https://api.github.com",
+				"font-src": "'self' blob: data: https:",
+				"img-src": "'self' blob: data:",
 				"style-src": "'unsafe-inline' 'self'",
-				"script-src": "'self' asset: http://asset.localhost https://gc.zgo.at"
+				"script-src": "'self'"
+			},
+			"devCsp": {
+				"default-src": "'self' customprotocol: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
+				"connect-src": "ipc: http://ipc.localhost http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:* https://api.github.com",
+				"font-src": "'self' blob: data: https:",
+				"img-src": "'self' blob: data:",
+				"style-src": "'unsafe-inline' 'self'",
+				"script-src": "'self'"
 			},
 			"assetProtocol": {
-				"enable": true,
-				"scope": {
-					"requireLiteralLeadingDot": false,
-					"allow": ["**/*"]
-				}
+				"enable": false,
+				"scope": []
 			}
 		}
 	},
 	"plugins": {
+		"deep-link": {
+			"mobile": [
+				{
+					"scheme": ["https"],
+					"host": "app.dashbeam.net",
+					"pathPrefix": ["/receive"],
+					"appLink": true
+				}
+			]
+		},
 		"updater": {
 			"endpoints": [
-				"https://github.com/tonyantony300/alt-sendme/releases/latest/download/latest.json"
+				"https://github.com/tonyantony300/dashbeam/releases/latest/download/latest.json"
 			],
 			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMzRTE3OEU4QjYyQkIzNzMKUldSenN5dTI2SGpoTS9PZ21kbmYzUkJ3Q1VKa2FtdEllVWJ4N3QwWnRGZmZId0RPM3BlQzdxVmQK"
 		}
@@ -69,7 +91,11 @@
 			"icons/icon.icns",
 			"icons/icon.ico"
 		],
-		"resources": ["icons/128x128.png"],
+		"resources": [
+			"icons/128x128.png",
+			"icons/tray-template.png",
+			"icons/tray-windows.png"
+		],
 		"macOS": {
 			"signingIdentity": "Developer ID Application: Tony Antony (9H7RVQAP36)",
 			"providerShortName": "9H7RVQAP36"
@@ -78,6 +104,9 @@
 			"certificateThumbprint": null,
 			"digestAlgorithm": "sha256",
 			"timestampUrl": "",
+			"nsis": {
+				"installerHooks": "./windows/hooks.nsh"
+			},
 			"wix": {
 				"language": "en-US",
 				"fragmentPaths": ["WiX/context-menu.wxs"],

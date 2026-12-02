@@ -15,22 +15,9 @@
 		"dialog:default",
 		"dialog:allow-open",
 		"dialog:allow-save",
-		"shell:default",
-		"shell:allow-spawn",
-		"shell:allow-open",
-		{
-			"identifier": "http:default",
-			"allow": [
-				{
-					"url": "https://*:*"
-				},
-				{
-					"url": "http://*:*"
-				}
-			],
-			"deny": []
-		},
 		"store:default",
-		"native-utils:default"
+		"notification:default",
+		"native-utils:default",
+		"deep-link:default"
 	]
 }

@@ -1,160 +1,155 @@
-# Contributing to AltSendme
+# Contributing to DashBeam
 
-Thank you for your interest in contributing to AltSendme! Your help is appreciated in making file sharing frictionless, fast, and private for everyone.
+Thank you for your interest in contributing. This guide covers local setup and how to submit changes.
 
-## Join our [Discord](https://discord.gg/xwb7z22Eve)
+## Development setup
 
-The best way to get started is to join our Discord and say hi. Introduce yourself and share what skills or interests you have - whether that’s coding, testing, design, or something else. You can also raise issues, suggest fixes, or pitch ideas. Maintainers are there to guide you every step of the way.
+**Prerequisites:** Rust 1.91+, Node.js 20.19+ or 22.12+ (recommended: 24 — see `.nvmrc`), pnpm 10+
 
+```bash
+git clone https://github.com/tonyantony300/dashbeam.git
+cd dashbeam
+pnpm install
+```
+
+### Desktop
+
+```bash
+pnpm tauri dev
+```
+
+Production build (skips installer/bundle packaging):
+
+```bash
+pnpm tauri build --no-bundle
+```
+
+### Web app setup
+
+Use the web target to run the app in a browser during development.
+
+Start the web dev server:
+
+```bash
+pnpm build:wasm   
+pnpm dev:web
+```
+
+Open `http://localhost:3000/`.
+
+Production web build:
+
+```bash
+pnpm build:web
+pnpm preview:web
+```
+
+### Android
+
+```bash
+pnpm android:dev
+```
+
+### iOS
+
+A Mac is required to build the iOS app. You do not need to have a physical iOS device to build and test the project, however some features are not available on the simulator. 
+
+First you should install Xcode 27. You can do this from the Mac App Store, though it is often a pain and I would recommend installing from https://developer.apple.com/. There is also a helpful xcode version management tool: https://github.com/XcodesOrg/xcodes.
+
+Once you have xcode installed you should "select" it with "sudo xcode-select -s /Applications/Xcode.app/" or substitute the path you installed to. This basically sets the version of Xcode that is invoked by other tools.
+
+I would recommend using Nix to install the rest of the project dependencies, specific instructions for iOS are in the section below.
+
+### Nix / NixOS
+
+A flake dev shell provides the pinned Rust toolchain (with the `wasm32-unknown-unknown` target), Node, pnpm, and the full WebKitGTK stack `tauri dev` needs — no system packages required.
+
+```bash
+nix develop      # or `direnv allow`, which uses the checked-in .envrc
+pnpm install
+pnpm tauri dev
+```
+
+The shell reads `rust-toolchain.toml`, so bumping the pin there is enough — the flake follows it.
+
+Notes:
+
+- **`programs.nix-ld.enable = true;`** is required on NixOS. pnpm downloads prebuilt binaries (Biome, Rollup, esbuild) that expect a standard dynamic loader; without nix-ld they fail with "no such file or directory" on an executable that plainly exists.
+- **`wasm-bindgen-cli` must match `wasm-bindgen` in `wasm-bridge/Cargo.lock` exactly.** The shell installs the matching versioned nixpkgs package (e.g. `wasm-bindgen-cli_0_2_126`); if nixpkgs doesn't have that version, it warns on entry and prints the `cargo install` line that fixes it.
+- **Android is not covered** by the shell — the SDK/NDK are still on you.
+- **iOS (macOS only) uses a separate shell**, `nix develop .#ios`. It adds the iOS Rust targets, XcodeGen and CocoaPods, and builds with Xcode's toolchain rather than nix's, so Xcode must be installed. Run `pnpm tauri ios init` once to generate `src-tauri/gen/apple` from `src-tauri/ios/project.yml`, then `pnpm tauri ios dev --open` and Run from Xcode — Xcode's Rust build phase enters the same shell itself. Physical devices also need `APPLE_DEVELOPMENT_TEAM` set to your team ID.
+- **Bundling** (`pnpm tauri build` with installers) is not supported on NixOS; use `--no-bundle`.
+- The shell sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`, which avoids a blank webview on NVIDIA and older Mesa. Drop it from `flake.nix` if your setup doesn't need it.
+
+### Project layout
+
+| Path | Purpose |
+|------|---------|
+| `frontend/` | React UI (Tauri + web targets) |
+| `src-tauri/` | Tauri desktop/Android shell |
+| `engine/` | Rust P2P transfer engine |
+| `www/` | Public Next.js site (planned) |
 
 ## Testing
 
-Install [Sendme CLI](https://www.iroh.computer/sendme) tool and you can share files within same device to test the whole transfer process. Files don't leave your device just works like a copy operation.
+To exercise transfers on a single machine, install the [Sendme CLI](https://www.iroh.computer/sendme) and share files locally — traffic stays on your device.
 
-## How You Can Help
-
-This project welcomes contributions in several key areas:
-
-### Real-World Testing & Bug Reports
-
-One of the most valuable contributions is testing AltSendme in real-world scenarios and reporting any issues encountered. This project is particularly interested in:
-
-- File transfer issues across different networks (home networks, corporate networks, VPNs, etc.)
-- Edge cases with different file types and sizes
-- Cross-platform compatibility issues
-- Performance problems or unexpected behavior
-- NAT traversal and connectivity challenges
-
-**To report issues:**
-1. Check if the issue already exists in our [Issues](https://github.com/tonyantony300/alt-sendme/issues) section
-2. If not, create a new issue with:
-   - A clear description of the problem
-   - Steps to reproduce
-   - Your operating system and AltSendme version
-   - Network environment (if relevant)
-   - Expected vs. actual behavior
-
-### Rust Code Contributions
-
-This project is always looking for help improving the Rust codebase! Whether you're:
-
-- A seasoned Rust developer looking to optimize performance
-- Someone who wants to fix bugs or add features
-- A learner wanting to contribute while improving your Rust skills
-
-**All contributions are welcome!** Areas where you can help include:
-
-- Code refactoring and cleanup
-- Core file transfer logic
-- Tauri backend improvements
-- Error handling and edge cases
-- Performance optimizations
-- Documentation improvements
-- Unit and integration tests
-
-Please refer to the [Development](#development-setup) section below for setup instructions.
-
-### Mobile Development
-
-This project needs help porting AltSendme to mobile platforms using **Tauri's mobile capabilities**. 
-
-Since Tauri is cross-platform and supports mobile development, contributors with experience in:
-
-- **Tauri mobile development** (iOS/Android)
-- Rust mobile integration
-- Cross-platform mobile development with Tauri
-- Mobile UI/UX adaptation
-
-...would be especially valuable. Mobile development is in the early planning stages, so there's lots of room for input on architecture and approach.
-
-### Spread the Word
-
-One of the simplest yet most impactful ways to contribute is through word of mouth! Help more people discover AltSendme by:
-
-- Sharing the project with friends, colleagues, and communities
-- Posting about it on social media, forums, or tech communities
-- Writing blog posts or creating tutorials about your experience
-- Mentioning it when someone needs a file transfer solution
-- Starring the repository on GitHub to increase visibility
-
-
-## Getting in Touch
-
-Have ideas you want to discuss? Want to collaborate on a major feature? Need guidance on where to start?
-
-**Join our Discord:** [Discord](https://discord.gg/xwb7z22Eve)
-
-Feel free to reach out with questions, ideas, or just to say hello. Discussion about the project, guidance, and collaboration to make AltSendme better are always welcome!
-
-## Development Setup
-
-### Prerequisites
-
-- Rust 1.89+
-- Node.js 18+
-- npm or yarn
-
-### Getting Started
-
-1. **Fork and clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/alt-sendme.git
-   cd alt-sendme
-   ```
-
-2. **Install frontend dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Install Tauri**:
-   ```bash
-   cargo install tauri-cli
-
-4. **Run in development mode**:
-   ```bash
-   cargo tauri dev
-   ```
-
-5. **Build locally** :
-   ```bash
-    cargo tauri build --no-bundle
-   ```
-
-
-This will start the app with hot reload enabled for both frontend and backend changes.
-
-### Before Submitting a Pull Request
-
-- Ensure your code follows industry standards
-- Builds without errors
-- Test your changes thoroughly
-- Document everything properly in PR
-- Write clear commit messages
-
-**Do not commit lockfile-only changes.** Only change lockfiles when you have intentionally added or updated dependencies in the corresponding manifest. Lockfile-only changes inflate PR size and are rejected by CI.
-
-- **`package-lock.json`** — only when you changed `package.json` (e.g. after `npm install` with no dependency changes, discard the lockfile).
-- **`Cargo.lock`** — only when you changed `Cargo.toml` in `src-tauri/` or `sendme/` (e.g. after `cargo build` with no dependency changes, discard the lockfile).
-
-To discard accidental lockfile changes before committing:
+Engine E2E tests:
 
 ```bash
-git checkout origin/main -- package-lock.json src-tauri/Cargo.lock sendme/Cargo.lock
+cargo test --manifest-path engine/Cargo.toml
 ```
 
+## Commit messages
 
-## Code of Conduct
+Use [Conventional Commits](https://www.conventionalcommits.org/). Format:
 
-Please be respectful and considerate in all interactions. The goal is to maintain a welcoming and inclusive environment for everyone.
+```text
+type(scope): short description
+```
 
-## Questions?
+Examples:
 
-Don't hesitate to ask questions! You can:
-- Open an issue for discussion
-- Join our [discord](https://discord.gg/xwb7z22Eve) to hang out, ask questions, and discuss ideas
-- Comment on existing issues or pull requests
+```text
+fix(android): invalid sharesheet info
+feat(discovery): optional DNS origin support
+chore(nix): add flake and .envrc
+docs: update contributing guide
+```
 
-Thank you for making AltSendme better! Every contribution, no matter how small, is greatly appreciated. 💚
+Common types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`. Scope is optional (`android`, `tls`, `ui`, …).
 
+After `pnpm install`, Husky installs a `commit-msg` hook that runs [commitlint](https://commitlint.js.org/). Invalid messages are rejected locally. Prefer fixing the message over `--no-verify`.
 
+**PR titles use the same format** and are enforced in CI (`Lint PR title`). PRs are squash-merged using the PR title as the commit on `main`, so the title is what lands in history and release notes.
+
+## Pull requests
+
+1. Search [existing issues](https://github.com/tonyantony300/dashbeam/issues) before opening a new one.
+2. For bugs, use the [bug report template](.github/ISSUE_TEMPLATE/report-bug.md).
+3. Use a conventional PR title (required — CI will fail otherwise), for example `fix(android): invalid sharesheet info`.
+4. Run checks before opening a PR:
+
+```bash
+pnpm lint
+pnpm format
+```
+
+1. Fill out the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+**Lockfiles:** Do not commit lockfile-only changes. CI rejects PRs that modify `pnpm-lock.yaml` or `Cargo.lock` without a corresponding manifest change.
+
+```bash
+git checkout origin/main -- pnpm-lock.yaml src-tauri/Cargo.lock engine/Cargo.lock
+```
+
+## Getting help
+
+- [Discord](https://discord.gg/xwb7z22Eve)
+- [GitHub Issues](https://github.com/tonyantony300/dashbeam/issues)
+
+## Code of conduct
+
+Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md). By
+contributing, you agree to uphold it.
+
+Security vulnerabilities should be reported privately — see [SECURITY.md](SECURITY.md).
