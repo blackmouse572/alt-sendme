@@ -46,6 +46,8 @@ interface ShareLinkPanelProps {
 	onStopSharing: () => Promise<void>
 	showPairedDevicesOption?: boolean
 	onOpenPairedDevices?: () => void
+	/** Desktop redesign shows files, status and Stop outside this panel. */
+	hideHeader?: boolean
 }
 
 export function ShareLinkPanel({
@@ -63,6 +65,7 @@ export function ShareLinkPanel({
 	onStopSharing,
 	showPairedDevicesOption = false,
 	onOpenPairedDevices,
+	hideHeader = false,
 }: ShareLinkPanelProps) {
 	const { t } = useTranslation()
 
@@ -100,16 +103,18 @@ export function ShareLinkPanel({
 
 	return (
 		<div className="flex flex-col gap-5 px-3 pt-3 sm:gap-4 sm:px-0 sm:pt-0">
-			<SharingActiveHeader
-				selectedPaths={selectedPaths}
-				selectedPath={selectedPath}
-				statusText={statusText}
-				isCompleted={isCompleted}
-				isTransporting={isTransporting}
-				activeConnectionCount={activeConnectionCount}
-				isBroadcastMode={isBroadcastMode}
-				onStopSharing={onStopSharing}
-			/>
+			{hideHeader ? null : (
+				<SharingActiveHeader
+					selectedPaths={selectedPaths}
+					selectedPath={selectedPath}
+					statusText={statusText}
+					isCompleted={isCompleted}
+					isTransporting={isTransporting}
+					activeConnectionCount={activeConnectionCount}
+					isBroadcastMode={isBroadcastMode}
+					onStopSharing={onStopSharing}
+				/>
+			)}
 
 			<div className="flex flex-col items-center gap-3 sm:gap-4">
 				<PulseAnimation

@@ -1,4 +1,11 @@
+import { ArrowDownToSquare } from '@gravity-ui/icons'
 import { Info } from 'lucide-react'
+import { useDesktopLayout } from '@/hooks/use-desktop-layout'
+import { IS_NEARBY_CAPABLE } from '@/lib/platform'
+import { PageHeader } from '../common/PageHeader'
+import { SectionHeader } from '../common/SectionHeader'
+import { DiscoverabilitySetting } from '../settings/discoverability'
+import { TransferStatusBadge } from '../common/TransferStatusBadge'
 import { useEffect, useState } from 'react'
 import { useReceiverContext } from './ReceiverProvider'
 import { useTranslation } from '../../i18n/react-i18next-compat'
@@ -50,6 +57,115 @@ export function Receiver({ onTransferStateChange }: ReceiverProps) {
 	useEffect(() => {
 		onTransferStateChange(isReceiving)
 	}, [isReceiving, onTransferStateChange])
+
+	const isDesktopLayout = useDesktopLayout()
+
+	const alertDialogNode = (
+		<Dialog open={alertDialog.isOpen} onOpenChange={closeAlert}>
+			<DialogContent>
+				<DialogHeader>
+					<DialogTitle>{alertDialog.title}</DialogTitle>
+					<DialogDescription>{alertDialog.description}</DialogDescription>
+				</DialogHeader>
+				<DialogFooter>
+					<DialogClose
+						onClick={closeAlert}
+						render={<Button size="sm">{t('common:ok')}</Button>}
+					/>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	)
+
+	if (isDesktopLayout) {
+		const isDone = isReceiving && isCompleted && transferMetadata
+		return (
+			<div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-6 pb-6">
+				<PageHeader
+					title={t('common:receiver.title')}
+					status={
+						isReceiving && !isCompleted ? (
+							<TransferStatusBadge
+								status="sending"
+								size="lg"
+								label={t('common:receiver.statusReceiving')}
+							/>
+						) : null
+					}
+				/>
+				<div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_360px] gap-8">
+					<div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
+						<SectionHeader title={t('common:receiver.incoming')} />
+						{isDone ? (
+							<TransferSuccessScreen
+								metadata={transferMetadata}
+								onDone={resetForNewTransfer}
+								onOpenFolder={handleOpenFolder}
+								isOpenPending={isExportPending}
+							/>
+						) : isReceiving ? (
+							<div className="flex flex-col gap-4">
+								<PulseAnimation
+									isTransporting={isTransporting}
+									size={120}
+									className="mx-auto flex items-center justify-center"
+								/>
+								<ReceivingActiveCard
+									isReceiving={isReceiving}
+									isTransporting={isTransporting}
+									isCompleted={isCompleted}
+									ticket={ticket}
+									transferProgress={transferProgress}
+									fileNames={fileNames}
+									onReceive={handleReceive}
+									onStopReceiving={resetForNewTransfer}
+								/>
+							</div>
+						) : (
+							<div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong py-16 text-center">
+								<span className="flex size-10 items-center justify-center rounded-lg bg-muted">
+									<ArrowDownToSquare className="size-5" />
+								</span>
+								<p className="text-sm font-medium">
+									{t('common:receiver.nothingIncoming')}
+								</p>
+							</div>
+						)}
+					</div>
+
+					<div className="flex min-h-0 flex-col gap-8 overflow-y-auto">
+						{IS_NEARBY_CAPABLE ? (
+							<section className="flex flex-col gap-3">
+								<SectionHeader title={t('common:receiver.whoCanFindMe')} />
+								<DiscoverabilitySetting variant="segmented" />
+							</section>
+						) : null}
+						<section className="flex flex-col gap-3">
+							<SectionHeader title={t('common:receiver.haveALink')} />
+							<TicketInput
+								ticket={ticket}
+								isReceiving={isReceiving}
+								previewMetadata={previewMetadata}
+								isPreviewLoading={isPreviewLoading}
+								onTicketChange={handleTicketChange}
+								onReceive={handleReceive}
+							/>
+						</section>
+						<section className="flex flex-col gap-3">
+							<SectionHeader title={t('common:receiver.saveTo')} />
+							<ReceiveSaveLocationPicker
+								savePath={savePath}
+								disabled={isReceiving}
+								onBrowseFolder={handleBrowseFolder}
+								hideLabel
+							/>
+						</section>
+					</div>
+				</div>
+				{alertDialogNode}
+			</div>
+		)
+	}
 
 	return (
 		<div className="p-2 sm:p-6 space-y-6 relative h-[62dvh] sm:h-112 overflow-y-auto overflow-x-hidden flex flex-col">

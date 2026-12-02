@@ -17,6 +17,7 @@ interface DragDropProps {
 	selectedPath?: string | null
 	isLoading?: boolean
 	onClearSelection: () => void
+	listLayout?: boolean
 }
 
 export function DragDrop({
@@ -28,6 +29,7 @@ export function DragDrop({
 	selectedPath,
 	isLoading,
 	onClearSelection,
+	listLayout = false,
 }: DragDropProps) {
 	const {
 		isDragActive,
@@ -58,7 +60,11 @@ export function DragDrop({
 	// Full height with a selection would push Start Sharing off a phone screen.
 	return (
 		<div
-			className={`flex flex-col justify-between ${selectedPath ? '' : 'h-full'}`}
+			className={
+				listLayout
+					? 'flex flex-col gap-4'
+					: `flex flex-col justify-between ${selectedPath ? '' : 'h-full'}`
+			}
 		>
 			<Dropzone
 				isDragActive={isDragActive}
@@ -75,6 +81,7 @@ export function DragDrop({
 				onEmptyClick={browseFile}
 				onRestoreSelectedPaths={onRestoreSelectedPaths}
 				dropzoneDragProps={dropzoneDragProps}
+				listLayout={listLayout}
 			/>
 
 			{!selectedPath && (

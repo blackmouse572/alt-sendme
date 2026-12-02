@@ -121,7 +121,9 @@
 							"fix": "safe"
 						},
 						"noUnusedFunctionParameters": {
-							"options": { "ignoreRestSiblings": true },
+							"options": {
+								"ignoreRestSiblings": true
+							},
 							"fix": "safe",
 							"level": "warn"
 						},
@@ -186,6 +188,19 @@
 						"noSvgWithoutTitle": "off"
 					}
 				}
+			}
+		},
+		{
+			"includes": ["frontend/src/components/reui/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noPrototypeBuiltins": "off"
+					}
+				}
+			},
+			"formatter": {
+				"enabled": false
 			}
 		}
 	]

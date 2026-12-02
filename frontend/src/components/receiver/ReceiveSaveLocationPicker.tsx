@@ -9,12 +9,15 @@ interface ReceiveSaveLocationPickerProps {
 	savePath: string
 	disabled?: boolean
 	onBrowseFolder: () => Promise<void>
+	/** The desktop Receive page titles this section itself. */
+	hideLabel?: boolean
 }
 
 export function ReceiveSaveLocationPicker({
 	savePath,
 	disabled = false,
 	onBrowseFolder,
+	hideLabel = false,
 }: ReceiveSaveLocationPickerProps) {
 	const { t } = useTranslation()
 	const canPickSaveLocation = IS_WEB ? supportsWebSaveLocationPicker() : true
@@ -36,7 +39,9 @@ export function ReceiveSaveLocationPicker({
 
 	return (
 		<div>
-			<p className="block text-sm font-medium mb-2">{saveLocationLabel}</p>
+			{hideLabel ? null : (
+				<p className="block text-sm font-medium mb-2">{saveLocationLabel}</p>
+			)}
 			<InputGroup
 				onClick={canPickSaveLocation && !disabled ? onBrowseFolder : undefined}
 				className={

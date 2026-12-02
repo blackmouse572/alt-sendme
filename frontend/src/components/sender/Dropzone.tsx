@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, ChevronRight, Upload } from 'lucide-react'
+import { ArrowUpFromSquare } from '@gravity-ui/icons'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { getPathBaseName } from '@/lib/selection-summary'
 import { useTranslation } from '../../i18n/react-i18next-compat'
 import type { DropzoneProps } from '../../types/sender'
+import { SelectionList } from './SelectionList'
 import { SelectionSummary } from './SelectionSummary'
 import { UndoNotice } from './UndoNotice'
 
@@ -22,6 +24,7 @@ export function Dropzone({
 	onRestoreSelectedPaths,
 	onEmptyClick,
 	dropzoneDragProps,
+	listLayout = false,
 }: DropzoneProps) {
 	const { t } = useTranslation()
 	const hasSelection = selectedPaths.length > 0
@@ -149,13 +152,30 @@ export function Dropzone({
 		return t('common:sender.orBrowse')
 	}
 
+	if (listLayout && hasSelection) {
+		return (
+			<div className="flex min-w-0 flex-col" {...dropzoneDragProps}>
+				<SelectionList
+					paths={selectedPaths}
+					disabled={isLoading}
+					isDragActive={isDragActive}
+					onAddFiles={onAddFiles}
+					onAddFolders={onAddFolders}
+					onRemove={removeWithUndo}
+					onClear={clearWithUndo}
+					undo={undo}
+				/>
+			</div>
+		)
+	}
+
 	return (
 		<>
 			<motion.div
 				layout
 				transition={{ duration: 0.3, ease: 'easeInOut' }}
 				style={getDropzoneStyles()}
-				className={`relative border-2 border-dashed rounded-lg text-center transition-all duration-200 bg-accent text-accent-foreground h-fit min-h-64 shrink-0 border-border overflow-hidden ${hasSelection ? '' : 'cursor-pointer'}`}
+				className={`relative border-2 border-dashed rounded-lg text-center transition-all duration-200 bg-sidebar text-accent-foreground h-fit min-h-64 shrink-0 border-line-strong overflow-hidden ${hasSelection ? '' : 'cursor-pointer'}`}
 				role={!hasSelection ? 'button' : undefined}
 				tabIndex={!hasSelection && !isLoading ? 0 : undefined}
 				aria-label={!hasSelection ? t('common:sender.orBrowse') : undefined}
@@ -183,10 +203,12 @@ export function Dropzone({
 					{!hasSelection && (
 						<div className="flex h-full min-h-52 w-full flex-col items-center justify-center space-y-4">
 							<div className="flex justify-center items-center h-16">
-								<Upload
-									className="h-12 w-12 text-foreground/60 data-active:text-accent-foreground transition-transform"
+								<span
+									className="flex size-12 items-center justify-center rounded-xl bg-background text-foreground/70 shadow-xs/5 data-[active=true]:text-info"
 									data-active={isDragActive ? 'true' : 'false'}
-								/>
+								>
+									<ArrowUpFromSquare className="size-6" />
+								</span>
 							</div>
 
 							<div>

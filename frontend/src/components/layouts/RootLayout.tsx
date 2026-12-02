@@ -1,6 +1,8 @@
 import { Outlet } from 'react-router-dom'
 
 import { AppFooter } from '../AppFooter'
+import { AppSidebar } from './AppSidebar'
+import { useDesktopLayout } from '@/hooks/use-desktop-layout'
 import { TitleBar } from '../TitleBar'
 import { useTranslation } from '@/i18n'
 import { AppUpdater } from '../common/AppUpdater'
@@ -30,6 +32,7 @@ export function RootLayout() {
 	const { data: isWindowsPortable = false } = useIsWindowsPortable()
 	useTrayLabels()
 	useAutostartFirstRun()
+	const isDesktopLayout = useDesktopLayout()
 	return (
 		<ReceiverProvider>
 			{/* Mounts the periodic check as well as the banner, so this gate decides
@@ -54,8 +57,19 @@ export function RootLayout() {
 				{IS_MACOS && (
 					<div className="absolute w-full h-10 z-10" data-tauri-drag-region />
 				)}
-				<Outlet />
-				<AppFooter />
+				{isDesktopLayout ? (
+					<div className="flex min-h-0 flex-1">
+						<AppSidebar />
+						<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+							<Outlet />
+						</div>
+					</div>
+				) : (
+					<>
+						<Outlet />
+						<AppFooter />
+					</>
+				)}
 			</main>
 		</ReceiverProvider>
 	)

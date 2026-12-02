@@ -40,9 +40,9 @@
 		"startingShare": "Starting Share...",
 		"stopSharing": "Stop Sharing",
 		"exitSharing": "Exit sharing",
-		"shareThisTicket": "One time share ticket",
-		"sendThisTicket": "Send this ticket to the person who wants to receive your file",
-		"keepAppOpen": "Keep this app open while others download your files",
+		"shareThisTicket": "Share link",
+		"sendThisTicket": "Anyone with this link can download once.",
+		"keepAppOpen": "Keep the app open until it's done",
 		"fileLabel": "File:",
 		"listeningForConnection": "Listening for connection",
 		"sharingInProgress": "Sharing in progress",
@@ -131,7 +131,12 @@
 			"statusConnecting": "Connecting...",
 			"statusUnpaired": "Unpaired",
 			"statusRePairRequired": "Re-pair required",
-			"unknownPeer": "Unknown device"
+			"unknownPeer": "Unknown device",
+			"badge": {
+				"sending": "Sending",
+				"sent": "Sent",
+				"failed": "Failed"
+			}
 		},
 		"sharingActive": {
 			"devicesButton": "Send to a device",
@@ -154,10 +159,26 @@
 				"hint": "Anyone with this link can receive your files.",
 				"transferInProgress": "Transfer in progress - open One-time transfer to see details."
 			}
-		}
+		},
+		"files": "Files",
+		"clear": "Clear",
+		"dropToAddMore": "Drop to add more",
+		"filesButton": "Files",
+		"folderButton": "Folder",
+		"sendTo": "Send to",
+		"selectedCount": "{{count}} selected",
+		"deviceOffline": "Offline",
+		"needsRepair": "Re-pair",
+		"offline": "Offline",
+		"pairADevice": "Pair a device",
+		"statusSending": "Sending",
+		"statusWaiting": "Waiting for receiver",
+		"sendToDevice": "Send to {{name}}",
+		"createLink": "Create link",
+		"oneItem": "1 item"
 	},
 	"receiver": {
-		"title": "Receive Files",
+		"title": "Receive",
 		"receiveFromPairedTitle": "Incoming file from paired device",
 		"receiveFromPairedDescription": "{{sender}} wants to send you {{count}} file(s) ({{size}}). Accept to start downloading.",
 		"receiveFromPairedDescriptionNoSize": "{{sender}} wants to send you {{count}} file(s). Accept to start downloading.",
@@ -215,7 +236,13 @@
 		"downloadCompletedWithConflicts": "Download completed with name conflicts resolved",
 		"downloadedFile": "Downloaded File",
 		"stopReceiving": "Stop receiving",
-		"download": "Download"
+		"download": "Download",
+		"incoming": "Incoming",
+		"nothingIncoming": "Nothing incoming",
+		"whoCanFindMe": "Who can find me",
+		"haveALink": "Have a link?",
+		"saveTo": "Save to",
+		"statusReceiving": "Receiving"
 	},
 	"transfer": {
 		"progress": "Transfer Progress",
@@ -674,5 +701,11 @@
 		"survey": "Help shape DashBeam Pro: take the 1-minute survey",
 		"maybeLater": "Maybe later",
 		"dontAskAgain": "Don't ask again"
+	},
+	"sidebar": {
+		"online": "Online",
+		"offline": "Offline",
+		"connecting": "Connecting",
+		"lanOnly": "Local network"
 	}
 }

@@ -80,6 +80,8 @@ export interface DropzoneProps {
 	onEmptyClick?: () => void | Promise<void>
 	onRestoreSelectedPaths: (paths: string[]) => void
 	dropzoneDragProps?: DropzoneDragProps
+	/** Desktop redesign: show the selection as a file list, not a summary card. */
+	listLayout?: boolean
 }
 
 export interface BrowseButtonsProps {

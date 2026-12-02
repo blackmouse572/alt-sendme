@@ -20,6 +20,10 @@ import {
 import type { TransferTempData } from '@/lib/transfer-history-api'
 import { cn, formatFileSize } from '@/lib/utils'
 import { Badge } from '../ui/badge'
+import {
+	TransferStatusBadge,
+	type TransferStatusKind,
+} from '../common/TransferStatusBadge'
 import { Button } from '../ui/button'
 import { FramePanel } from '../ui/frame'
 
@@ -28,16 +32,14 @@ interface KnownDevice {
 	display_name: string
 }
 
-const STATUS_VARIANT: Record<
-	TransferRecord['status'],
-	'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-	completed: 'secondary',
-	failed: 'destructive',
-	cancelled: 'outline',
-	interrupted: 'destructive',
-	inProgress: 'outline',
-}
+const STATUS_KIND: Record<TransferRecord['status'], TransferStatusKind | null> =
+	{
+		completed: 'sent',
+		failed: 'failed',
+		cancelled: null,
+		interrupted: 'failed',
+		inProgress: 'sending',
+	}
 
 interface DetailEntry {
 	key: string
@@ -215,13 +217,17 @@ export function TransferHistoryRow({
 
 					<p className="min-w-0 flex-1 truncate font-medium text-sm">{title}</p>
 
-					<Badge
-						className="shrink-0"
-						size="sm"
-						variant={STATUS_VARIANT[record.status]}
-					>
-						{t(`common:history.status.${record.status}`)}
-					</Badge>
+					{STATUS_KIND[record.status] ? (
+						<TransferStatusBadge
+							className="shrink-0"
+							status={STATUS_KIND[record.status] as TransferStatusKind}
+							label={t(`common:history.status.${record.status}`)}
+						/>
+					) : (
+						<Badge className="shrink-0" variant="outline">
+							{t(`common:history.status.${record.status}`)}
+						</Badge>
+					)}
 
 					<span className="flex size-7 shrink-0 items-center justify-center text-muted-foreground sm:size-6">
 						<ChevronDown

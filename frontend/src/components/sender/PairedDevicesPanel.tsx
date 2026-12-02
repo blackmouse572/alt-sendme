@@ -22,6 +22,7 @@ import { useTranslation } from '../../i18n/react-i18next-compat'
 import { DevicePairingStatus } from '../pairing/DevicePairingStatus'
 import { PairedDevicesSearchField } from '../pairing/PairedDevicesSearchField'
 import { Badge } from '../ui/badge'
+import { TransferStatusBadge } from '../common/TransferStatusBadge'
 
 type InviteStatus = 'sending' | 'sent' | 'failed'
 
@@ -186,11 +187,7 @@ export function PairedDevicesPanel({
 							>
 								<div className="flex min-w-0 items-center gap-3">
 									<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-										{isSending ? (
-											<Loader2 className="h-4 w-4 animate-spin" />
-										) : (
-											<Icon className="h-4 w-4" />
-										)}
+										<Icon className="size-[18px]" />
 									</div>
 									<div className="min-w-0">
 										<span className="block truncate">
@@ -203,13 +200,21 @@ export function PairedDevicesPanel({
 										</span>
 									</div>
 								</div>
-								{!isSending ? (
+								{inviteStatus ? (
+									<TransferStatusBadge
+										className="shrink-0"
+										status={inviteStatus}
+										label={t(
+											`common:sender.pairedDevices.badge.${inviteStatus}`
+										)}
+									/>
+								) : (
 									<DevicePairingStatus
 										device={device}
 										namespace="sender"
 										className="shrink-0"
 									/>
-								) : null}
+								)}
 							</button>
 						</li>
 					)

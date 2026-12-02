@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useDesktopLayout } from '../hooks/use-desktop-layout'
+import { PageHeader } from '../components/common/PageHeader'
+import { cn } from '../lib/utils'
 import { History as HistoryIcon, Loader2 } from 'lucide-react'
 import { useTranslation } from '../i18n'
 import { TransferHistoryRow } from '../components/history/TransferHistoryRow'
@@ -61,6 +64,7 @@ interface KnownDevice {
 
 export function HistoryPage() {
 	const { t } = useTranslation()
+	const isDesktopLayout = useDesktopLayout()
 	const [records, setRecords] = useState<TransferRecord[]>([])
 	const [pairedDevices, setPairedDevices] = useState<KnownDevice[]>([])
 	const [tempData, setTempData] = useState<Record<string, TransferTempData>>({})
@@ -247,36 +251,59 @@ export function HistoryPage() {
 		}
 	}
 
+	const clearAllButton =
+		records.length > 0 ? (
+			<Button
+				className="pointer-events-auto"
+				variant={isDesktopLayout ? 'ghost' : 'outline'}
+				size={isDesktopLayout ? 'sm' : 'xs'}
+				disabled={isBusy}
+				onClick={() => setConfirmClearAll(true)}
+			>
+				{t('common:history.clearAll')}
+			</Button>
+		) : null
+
 	return (
-		<div className="flex min-h-0 flex-1 flex-col">
-			{/* RootLayout paints a `z-10` drag region over the top 40px on macOS:
+		<div
+			className={cn('flex min-h-0 flex-1 flex-col', isDesktopLayout && 'pt-6')}
+		>
+			{isDesktopLayout ? (
+				<div className="px-8">
+					<PageHeader
+						title={t('common:history.title')}
+						actions={clearAllButton}
+					/>
+				</div>
+			) : (
+				<>
+					{/* RootLayout paints a `z-10` drag region over the top 40px on macOS:
 			    `z-20` lets presses reach these controls, `pointer-events-none`
 			    keeps the gap between them draggable. */}
-			<div className="pointer-events-none relative z-20 flex items-center justify-between gap-2 pt-[calc(1.5rem+var(--safe-area-top))] pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))]">
-				{/* Arrow and title are one target, matching the settings header. */}
-				<Link
-					to="/"
-					className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-				>
-					<BackArrowIcon size={18} className="text-muted-foreground" />
-					<h1 className="truncate font-medium text-lg">
-						{t('common:history.title')}
-					</h1>
-				</Link>
-				{records.length > 0 && (
-					<Button
-						className="pointer-events-auto"
-						variant="outline"
-						size="xs"
-						disabled={isBusy}
-						onClick={() => setConfirmClearAll(true)}
-					>
-						{t('common:history.clearAll')}
-					</Button>
-				)}
-			</div>
+					<div className="pointer-events-none relative z-20 flex items-center justify-between gap-2 pt-[calc(1.5rem+var(--safe-area-top))] pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))]">
+						{/* Arrow and title are one target, matching the settings header. */}
+						<Link
+							to="/"
+							className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<BackArrowIcon size={18} className="text-muted-foreground" />
+							<h1 className="truncate font-medium text-lg">
+								{t('common:history.title')}
+							</h1>
+						</Link>
+						{clearAllButton}
+					</div>
+				</>
+			)}
 
-			<div className="flex min-h-0 flex-1 flex-col gap-3 pt-3 pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))]">
+			<div
+				className={cn(
+					'flex min-h-0 flex-1 flex-col gap-3 pt-3',
+					isDesktopLayout
+						? 'px-8 pt-5'
+						: 'pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))]'
+				)}
+			>
 				{/* A dropdown, not five chips: status is usually left on "All".
 				    Direction isn't a filter — one timeline, each row has its arrow. */}
 				<div className="flex items-center gap-2">

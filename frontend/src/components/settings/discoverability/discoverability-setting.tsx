@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Segmented } from '@/components/common/Segmented'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { IS_NEARBY_CAPABLE } from '@/lib/platform'
@@ -30,7 +31,12 @@ const DISCOVERABILITY_OPTIONS = [
 	},
 ]
 
-export function DiscoverabilitySetting() {
+export function DiscoverabilitySetting({
+	variant = 'card',
+}: {
+	/** `segmented`: the compact control on the desktop Receive page. */
+	variant?: 'card' | 'segmented'
+} = {}) {
 	const { t } = useTranslation()
 	const [value, setValue] = useState<Discoverability>('everyone')
 	const [isLoading, setIsLoading] = useState(true)
@@ -98,6 +104,22 @@ export function DiscoverabilitySetting() {
 	}
 
 	if (!IS_NEARBY_CAPABLE) return null
+
+	if (variant === 'segmented') {
+		return (
+			<Segmented
+				fullWidth
+				ariaLabel={t('common:settings.devices.nearby.discoverabilityTitle')}
+				value={value}
+				disabled={isLoading || isSaving}
+				onChange={(next) => void handleChange(next)}
+				options={DISCOVERABILITY_OPTIONS.map((option) => ({
+					value: option.value,
+					label: t(option.labelKey),
+				}))}
+			/>
+		)
+	}
 
 	return (
 		<Frame>

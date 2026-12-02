@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useDesktopLayout } from '@/hooks/use-desktop-layout'
 import {
 	Tabs,
 	TabsContent,
@@ -19,7 +21,23 @@ import { useSenderStore } from '@/store/sender-store'
 import { useTransferTabStore } from '@/store/transfer-tab-store'
 
 export function IndexPage() {
-	const [activeTab, setActiveTab] = useState<'send' | 'receive'>('send')
+	const isDesktopLayout = useDesktopLayout()
+	const { pathname } = useLocation()
+	const navigate = useNavigate()
+	const routeTab: 'send' | 'receive' = pathname.startsWith('/receive')
+		? 'receive'
+		: 'send'
+	const [mobileTab, setMobileTab] = useState<'send' | 'receive'>(routeTab)
+	// The sidebar drives the desktop layout through the route; phones keep tabs.
+	const activeTab = isDesktopLayout ? routeTab : mobileTab
+	const setActiveTab = useCallback(
+		(tab: 'send' | 'receive') => {
+			setMobileTab(tab)
+			// Replacing with the same path is a no-op, so no route comparison.
+			navigate(tab === 'receive' ? '/receive' : '/', { replace: true })
+		},
+		[navigate]
+	)
 	const [isSharing, setIsSharing] = useState(false)
 	const [isReceiving, setIsReceiving] = useState(false)
 	const isInitialRender = useRef(false)
@@ -46,14 +64,14 @@ export function IndexPage() {
 		return () => {
 			void unlisten.then((stop) => stop())
 		}
-	}, [handleTicketChange])
+	}, [handleTicketChange, setActiveTab])
 
 	useEffect(() => {
 		if (requestedTab) {
 			setActiveTab(requestedTab)
 			clearRequestedTab()
 		}
-	}, [requestedTab, clearRequestedTab])
+	}, [requestedTab, clearRequestedTab, setActiveTab])
 
 	useEffect(() => {
 		isInitialRender.current = true
@@ -101,11 +119,28 @@ export function IndexPage() {
 			unlistenPromise.then((unlisten) => unlisten())
 			unlistenFellBackPromise.then((unlisten) => unlisten())
 		}
-	}, [setSelectedPath, setPathType, t])
+	}, [setSelectedPath, setPathType, t, setActiveTab])
 
 	// Example: Routes can be accessed at different paths
 	// You can navigate using: import { useNavigate } from 'react-router-dom'
 	// const navigate = useNavigate(); navigate('/send') or navigate('/receive')
+
+	if (isDesktopLayout) {
+		return (
+			<div className="flex min-h-0 flex-1 flex-col">
+				<div
+					className={activeTab === 'send' ? 'flex min-h-0 flex-1' : 'hidden'}
+				>
+					<Sender onTransferStateChange={setIsSharing} />
+				</div>
+				<div
+					className={activeTab === 'receive' ? 'flex min-h-0 flex-1' : 'hidden'}
+				>
+					<Receiver onTransferStateChange={setIsReceiving} />
+				</div>
+			</div>
+		)
+	}
 
 	return (
 		<SingleLayoutPage.SingleLayoutPage>
