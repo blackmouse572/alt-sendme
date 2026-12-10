@@ -12,10 +12,10 @@ pub mod pairing_util;
 mod rate_limit;
 pub mod receive;
 pub mod runtime;
-pub mod secret_store;
 pub mod send;
 pub mod staged_stores;
 pub mod storage;
+pub mod text_item;
 pub mod types;
 
 pub use protocol::{
@@ -29,6 +29,7 @@ pub use device_identity::{
 pub use history::{
     is_reclaimable_partial, partial_store_hash, reclaim_partial, TransferDirection,
     TransferHistoryStore, TransferPathType, TransferPeer, TransferRecord, TransferStatus,
+    TRANSFER_KIND_MESSAGE,
 };
 pub use staged_stores::StagedStores;
 pub use nearby::{NearbyDevice, NearbyRegistry, ObserveOutcome};
