@@ -390,7 +390,13 @@ function VisibilityMenu({
 	)
 }
 
-function PanelField({ label, children }: { label: string; children: ReactNode }) {
+function PanelField({
+	label,
+	children,
+}: {
+	label: string
+	children: ReactNode
+}) {
 	return (
 		<div className="flex flex-col gap-2">
 			<span className="text-desc font-medium text-ink-secondary">{label}</span>
@@ -495,7 +501,9 @@ function IncomingCard({
 				{badge}
 			</div>
 			{body}
-			<div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>
+			<div className="flex flex-wrap items-center justify-end gap-2">
+				{actions}
+			</div>
 		</article>
 	)
 }
@@ -669,7 +677,9 @@ function MessageCard({
 		<IncomingCard
 			tone="info"
 			lead={
-				<Tile presence={device ? (device.online ? 'online' : 'offline') : 'none'}>
+				<Tile
+					presence={device ? (device.online ? 'online' : 'offline') : 'none'}
+				>
 					<Icon icon={deviceGlyph(device?.device_type)} />
 				</Tile>
 			}
@@ -700,7 +710,9 @@ function MessageCard({
 						onClick={() => void copy()}
 						icon={<Icon icon={copied ? Check : Copy} size="sm" />}
 					>
-						{copied ? t('common:receiver.message.copied') : t('common:receivePage.copy')}
+						{copied
+							? t('common:receiver.message.copied')
+							: t('common:receivePage.copy')}
 					</Button>
 				</>
 			}
@@ -755,7 +767,8 @@ function ReceivedRow({
 			: summary.kind === 'named'
 				? summary.name
 				: t('common:sendPage.itemCount', {
-						count: summary.kind === 'counted' ? summary.count : record.itemCount,
+						count:
+							summary.kind === 'counted' ? summary.count : record.itemCount,
 					})
 	const peer = resolvePeerLabel(record, devices)
 	const done = record.status === 'completed'
@@ -776,9 +789,15 @@ function ReceivedRow({
 			const path = await transferOpenTarget(record.id)
 			if (path) await revealItemInDir(path)
 			else
-				toastManager.add({ title: t('common:history.row.openFailed'), type: 'error' })
+				toastManager.add({
+					title: t('common:history.row.openFailed'),
+					type: 'error',
+				})
 		} catch {
-			toastManager.add({ title: t('common:history.row.openFailed'), type: 'error' })
+			toastManager.add({
+				title: t('common:history.row.openFailed'),
+				type: 'error',
+			})
 		}
 	}
 	return (
@@ -812,7 +831,10 @@ function ReceivedRow({
 						<Badge>{t('common:sendPage.stopped')}</Badge>
 					)}
 					{done && summary.kind !== 'message' ? (
-						<IconButton label={t('common:receivePage.showInFolder')} onClick={() => void open()}>
+						<IconButton
+							label={t('common:receivePage.showInFolder')}
+							onClick={() => void open()}
+						>
 							<Icon icon={FolderOpen} size="sm" />
 						</IconButton>
 					) : null}
