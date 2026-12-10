@@ -68,7 +68,9 @@ export const IconButton = forwardRef<
 			title={label}
 			className={cn(
 				'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm outline-none transition-[transform,background-color,color] duration-150 hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground-tertiary/40 active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50',
-				tone === 'ghost' ? 'text-foreground-tertiary' : 'bg-surface text-foreground',
+				tone === 'ghost'
+					? 'text-foreground-tertiary'
+					: 'bg-surface text-foreground',
 				className
 			)}
 			{...props}

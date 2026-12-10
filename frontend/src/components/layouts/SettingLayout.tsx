@@ -148,7 +148,9 @@ export function SettingLayout() {
 							</Link>
 							{section ? (
 								<>
-									<h1 className="text-title text-foreground">{t(section.labelKey)}</h1>
+									<h1 className="text-title text-foreground">
+										{t(section.labelKey)}
+									</h1>
 									<p className="text-desc text-foreground-secondary">
 										{t(section.descKey)}
 									</p>

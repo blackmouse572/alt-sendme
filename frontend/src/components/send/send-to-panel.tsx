@@ -98,7 +98,10 @@ export function SendToPanel({
 										desc={targetStatusLabel(row, t)}
 										trail={
 											isSelected ? (
-												<Icon icon={CircleCheckFill} className="text-foreground" />
+												<Icon
+													icon={CircleCheckFill}
+													className="text-foreground"
+												/>
 											) : null
 										}
 									/>

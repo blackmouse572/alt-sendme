@@ -41,7 +41,9 @@ export function SettingsIndexPage() {
 	if (!compact) return <Navigate to="/settings/this-device" replace />
 	return (
 		<>
-			<h1 className="text-title text-foreground">{t('common:settings.title')}</h1>
+			<h1 className="text-title text-foreground">
+				{t('common:settings.title')}
+			</h1>
 			<SettingsNav variant="page" />
 		</>
 	)
@@ -106,7 +108,11 @@ function ExternalRow({ href, label }: { href: string; label: string }) {
 			className="flex min-h-12 items-center justify-between gap-3 px-3 text-label text-foreground hover:bg-surface"
 		>
 			{label}
-			<Icon icon={ChevronRight} size="sm" className="text-foreground-tertiary" />
+			<Icon
+				icon={ChevronRight}
+				size="sm"
+				className="text-foreground-tertiary"
+			/>
 		</a>
 	)
 }
@@ -126,7 +132,11 @@ export function AboutPage() {
 					className="flex min-h-12 items-center justify-between gap-3 px-3 text-label text-foreground hover:bg-surface"
 				>
 					{t('common:settingsPage.about.changelog')}
-					<Icon icon={ChevronRight} size="sm" className="text-foreground-tertiary" />
+					<Icon
+						icon={ChevronRight}
+						size="sm"
+						className="text-foreground-tertiary"
+					/>
 				</Link>
 				<ExternalRow
 					href={WEBSITE_LINK}

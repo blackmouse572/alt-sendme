@@ -21,7 +21,9 @@ export function SettingsGroup({
 			{title || actions ? (
 				<div className="flex items-end justify-between gap-4">
 					<div className="flex min-w-0 flex-col gap-0.5">
-						{title ? <h2 className="text-heading text-foreground">{title}</h2> : null}
+						{title ? (
+							<h2 className="text-heading text-foreground">{title}</h2>
+						) : null}
 						{desc ? (
 							<p className="text-desc text-foreground-secondary">{desc}</p>
 						) : null}

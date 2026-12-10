@@ -399,7 +399,9 @@ function PanelField({
 }) {
 	return (
 		<div className="flex flex-col gap-2">
-			<span className="text-desc font-medium text-foreground-secondary">{label}</span>
+			<span className="text-desc font-medium text-foreground-secondary">
+				{label}
+			</span>
 			{children}
 		</div>
 	)
@@ -496,7 +498,9 @@ function IncomingCard({
 				{lead}
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="truncate text-label text-foreground">{title}</span>
-					<span className="truncate text-desc text-foreground-secondary">{desc}</span>
+					<span className="truncate text-desc text-foreground-secondary">
+						{desc}
+					</span>
 				</div>
 				{badge}
 			</div>
