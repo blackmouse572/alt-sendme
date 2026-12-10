@@ -9,7 +9,7 @@ body {
 }
 body {
 	font-family: var(--font-sans);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 	background: var(--color-ground);
 	-webkit-font-smoothing: antialiased;
 }
@@ -23,11 +23,11 @@ body {
 	background: var(--color-surface);
 	font-size: var(--text-desc);
 	font-weight: var(--font-weight-medium);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 }
 .fchip span {
 	display: inline-flex;
-	color: var(--color-ink-secondary);
+	color: var(--color-foreground-secondary);
 }
 
 /* ===== frame m-send.html ===== */
@@ -41,7 +41,7 @@ body {
 }
 body {
 	font-family: var(--font-sans);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 	background: var(--color-ground);
 	-webkit-font-smoothing: antialiased;
 }
@@ -53,7 +53,7 @@ body {
 	font-weight: var(--font-weight-semibold);
 	letter-spacing: var(--tracking-overline);
 	text-transform: uppercase;
-	color: var(--color-ink-tertiary);
+	color: var(--color-foreground-tertiary);
 }
 .scroller {
 	display: flex;
@@ -96,7 +96,7 @@ body {
 }
 body {
 	font-family: var(--font-sans);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 	background: var(--color-ground);
 	-webkit-font-smoothing: antialiased;
 }
@@ -110,11 +110,11 @@ body {
 	background: var(--color-surface);
 	font-size: var(--text-desc);
 	font-weight: var(--font-weight-medium);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 }
 .fchip span {
 	display: inline-flex;
-	color: var(--color-ink-secondary);
+	color: var(--color-foreground-secondary);
 }
 .lbl {
 	font-size: var(--text-heading);
@@ -132,7 +132,7 @@ body {
 }
 body {
 	font-family: var(--font-sans);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 	background: var(--color-ground);
 	-webkit-font-smoothing: antialiased;
 }
@@ -141,14 +141,14 @@ body {
 	font-weight: var(--font-weight-semibold);
 	letter-spacing: var(--tracking-overline);
 	text-transform: uppercase;
-	color: var(--color-ink-tertiary);
+	color: var(--color-foreground-tertiary);
 	padding: 4px 0;
 }
 .tray {
 	border: 1.5px dashed var(--color-line-strong);
 }
 .tray:hover {
-	border-color: var(--color-ink-tertiary);
+	border-color: var(--color-foreground-tertiary);
 }
 
 /* ===== frame settings.html ===== */
@@ -162,7 +162,7 @@ body {
 }
 body {
 	font-family: var(--font-sans);
-	color: var(--color-ink);
+	color: var(--color-foreground);
 	background: var(--color-ground);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -173,7 +173,7 @@ body {
 	font-weight: var(--font-weight-semibold);
 	letter-spacing: var(--tracking-overline);
 	text-transform: uppercase;
-	color: var(--color-ink-tertiary);
+	color: var(--color-foreground-tertiary);
 }
 .ov:not(:first-child) {
 	margin-top: 10px;
