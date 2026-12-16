@@ -46,6 +46,7 @@ fn cleanup_orphaned_directories() {
                 if let Some(name) = entry.file_name().to_str() {
                     let ours = name.starts_with(engine::storage::SEND_DIR_PREFIX)
                         || name.starts_with(engine::storage::RECV_DIR_PREFIX)
+                        || name.starts_with(engine::storage::TEXT_DIR_PREFIX)
                         || engine::storage::LEGACY_DIR_PREFIXES
                             .iter()
                             .any(|p| name.starts_with(p));
@@ -102,9 +103,10 @@ fn init_transfer_history(app: &tauri::App) {
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_store::Builder::new().build());
 
-    // Skip in-app updater under Flatpak (`flatpak update` handles it).
+    // Skip the in-app updater where a store updates the app instead: Flatpak
+    // (`flatpak update`) and the Mac App Store.
     #[cfg(desktop)]
-    let builder = if std::env::var_os("FLATPAK_ID").is_none() {
+    let builder = if !autostart::is_flatpak() && !autostart::is_mac_app_sandbox() {
         builder.plugin(tauri_plugin_updater::Builder::new().build())
     } else {
         builder
@@ -155,6 +157,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             start_sharing,
             send_items,
+            create_text_item,
+            delete_text_items,
+            save_text_file,
             stop_sharing,
             receive_file,
             cancel_receive,
@@ -189,6 +194,7 @@ pub fn run() {
             get_relay_status,
             toggle_context_menu,
             is_context_menu_supported,
+            restart_app,
             is_windows_portable,
             get_debug_logging,
             set_debug_logging,

@@ -1,7 +1,7 @@
 use protocol::{
     download_to_store, get_or_create_secret, AppHandle, DiscoveryModeOption, ReceiveOptions,
 };
-use iroh::endpoint::presets;
+use iroh::endpoint::{presets, QuicTransportConfig, VarInt};
 use iroh::{
     address_lookup::{dns::DnsAddressLookup, pkarr::PkarrResolver},
     Endpoint,
@@ -13,6 +13,18 @@ use tokio::select;
 use crate::export::export_to_directory;
 use crate::storage;
 use crate::types::ReceiveResult;
+
+/// How far the sender may run ahead of what this end has read, per stream.
+/// QUIC's default (1.25 MB, sized for 100 Mbit/s at 100 ms) caps a transfer at
+/// window / RTT: 62 MB/s once a busy Wi-Fi link's queue lifts the RTT to
+/// 20 ms. Data is read as fast as it arrives, so the window is rarely filled.
+const STREAM_RECEIVE_WINDOW: u32 = 8 * 1024 * 1024;
+
+fn receive_transport_config() -> QuicTransportConfig {
+    QuicTransportConfig::builder()
+        .stream_receive_window(VarInt::from_u32(STREAM_RECEIVE_WINDOW))
+        .build()
+}
 
 fn emit_event_with_payload(app_handle: &AppHandle, event_name: &str, payload: &str) {
     if let Some(handle) = app_handle {
@@ -38,7 +50,8 @@ pub async fn download(
         protocol::with_system_ca_if_custom(Endpoint::builder(presets::Minimal), custom_infra)
             .alpns(vec![])
             .secret_key(secret_key)
-            .relay_mode(options.relay_mode.clone().into());
+            .relay_mode(options.relay_mode.clone().into())
+            .transport_config(receive_transport_config());
 
     if ticket.addr().relay_urls().count() == 0 && ticket.addr().ip_addrs().count() == 0 {
         builder = match &options.discovery_mode {
@@ -91,6 +104,28 @@ pub async fn download(
         let downloaded =
             download_to_store(ticket, addr, &endpoint, db.as_ref(), &app_handle).await?;
 
+        if options.as_message {
+            if let Some(text) = read_message_text(&db, &downloaded.collection).await {
+                // `kind` lets history tell a message from a saved file; the
+                // text itself is for the UI only.
+                let completion = serde_json::json!({
+                    "durationMs": downloaded.download_duration_ms,
+                    "exportMs": 0,
+                    "bytes": downloaded.payload_size,
+                    "kind": "message",
+                    "text": text,
+                });
+                emit_event_with_payload(&app_handle, "receive-completed", &completion.to_string());
+                return anyhow::Ok((
+                    downloaded.total_files,
+                    downloaded.payload_size,
+                    downloaded.stats,
+                    0,
+                    Some(text),
+                ));
+            }
+        }
+
         let export_start = std::time::Instant::now();
         if export_mode == ExportMode::TryReference {
             moved_out.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -122,14 +157,15 @@ pub async fn download(
             downloaded.payload_size,
             downloaded.stats,
             conflicts.len(),
+            None,
         ))
     };
 
-    let (total_files, payload_size, _stats, conflict_count) = match select! {
+    let (total_files, payload_size, _stats, conflict_count, text) = match select! {
         result = transfer => result,
         _ = cancel_rx => {
             if keep_for_resume() {
-                tracing::info!("Download cancelled by user — preserving partial store for resume");
+                tracing::info!("Download cancelled by user - preserving partial store for resume");
                 cleanup_guard.disarm();
             }
             db2.shutdown().await?;
@@ -157,6 +193,15 @@ pub async fn download(
         }
     };
 
+    // Remove the store here rather than in the guard's detached drop: every store
+    // handle must be gone first, and Windows may still hold its files briefly after
+    // shutdown. A store that survives stays listed for the launch sweep.
+    drop(db2);
+    drop(db);
+    let store_dir = cleanup_guard.path().to_path_buf();
+    cleanup_guard.disarm();
+    remove_store_dir(store_dir).await;
+
     let message = if conflict_count > 0 {
         format!(
             "Downloaded {} files, {} bytes ({} name conflicts auto-resolved)",
@@ -169,7 +214,51 @@ pub async fn download(
     Ok(ReceiveResult {
         message,
         file_path: output_dir,
+        text,
     })
+}
+
+/// The collection's content as message text, or `None` when it is not one
+/// small UTF-8 entry — the sender's "this is a message" flag is only a hint.
+async fn read_message_text(
+    db: &iroh_blobs::api::Store,
+    collection: &iroh_blobs::format::collection::Collection,
+) -> Option<String> {
+    let mut entries = collection.iter();
+    let (_name, hash) = entries.next()?;
+    if entries.next().is_some() {
+        return None;
+    }
+    // Size first: `get_bytes` would load a mislabelled huge file into memory.
+    match db.blobs().status(*hash).await {
+        Ok(iroh_blobs::api::blobs::BlobStatus::Complete { size })
+            if size <= protocol::MAX_MESSAGE_BYTES as u64 => {}
+        _ => return None,
+    }
+    let bytes = db.blobs().get_bytes(*hash).await.ok()?;
+    String::from_utf8(bytes.to_vec()).ok()
+}
+
+/// Delete a finished receive store, retrying briefly while the OS releases its files.
+async fn remove_store_dir(path: std::path::PathBuf) {
+    const ATTEMPTS: u64 = 5;
+    for attempt in 1..=ATTEMPTS {
+        let p = path.clone();
+        match tokio::task::spawn_blocking(move || std::fs::remove_dir_all(&p)).await {
+            Ok(Ok(())) => return,
+            Ok(Err(e)) if e.kind() == std::io::ErrorKind::NotFound => return,
+            Ok(Err(e)) if attempt == ATTEMPTS => {
+                tracing::warn!("Failed to remove receive store {:?}: {e}", path);
+                return;
+            }
+            Ok(Err(_)) => {}
+            Err(e) => {
+                tracing::warn!("Receive store cleanup task failed for {:?}: {e}", path);
+                return;
+            }
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(200 * attempt)).await;
+    }
 }
 
 #[cfg(test)]
@@ -195,6 +284,8 @@ mod tests {
             thumbnail: Some("data:image/jpeg;base64,e2e_test_thumbnail=".into()),
             mime_type: Some("text/plain".into()),
             items: None,
+            kind: None,
+            text_preview: None,
         };
 
         let send_opts = SendOptions {
@@ -212,9 +303,7 @@ mod tests {
         let recv_opts = ReceiveOptions {
             output_dir: None,
             relay_mode: RelayModeOption::Default,
-            discovery_mode: Default::default(),
-            magic_ipv4_addr: None,
-            magic_ipv6_addr: None,
+            ..Default::default()
         };
 
         let fetched = protocol::fetch_metadata(result.ticket, recv_opts)
